@@ -22,6 +22,8 @@ Setup:
 
 Usage:
     python genesys_carrier_sizing.py [--months 24] [--workers 4] [--out file.xlsx]
+    python genesys_carrier_sizing.py --list-dids [--out file.xlsx]   # every defined DID, all NPAs
+                                     (also needs telephony:plugin:all or telephony:did:view)
 """
 import argparse
 import os
@@ -206,8 +208,74 @@ def write_xlsx(path, rows):
     wb.save(path)
 
 
+# ---------------------------------------------------------------- DID inventory
+def paged(gc, path, params=None):
+    """Yield every entity from a pageNumber/pageSize-paginated list endpoint."""
+    page = 1
+    while True:
+        p = dict(params or {}, pageSize=100, pageNumber=page)
+        data = gc.call("GET", path, params=p)
+        yield from data.get("entities", [])
+        if page >= data.get("pageCount", 1):
+            break
+        page += 1
+
+
+def list_all_dids(gc):
+    """Every DID defined in the org, NOT limited to toll-free NPAs.
+
+    Sources (merged on phone number):
+      /telephony/providers/edges/dids      individually defined/assigned DIDs
+      /telephony/providers/edges/didpools  every number inside each pool's start-end range
+    Returns rows: [Number, Source, DID Pool, Assigned To, Owner Type]
+    """
+    nums = {}
+    for d in paged(gc, "/api/v2/telephony/providers/edges/dids"):
+        n = d.get("phoneNumber")
+        if not n:
+            continue
+        owner = d.get("owner") or {}
+        pool = d.get("didPool") or {}
+        nums[n] = [n, "did", pool.get("name", ""), owner.get("name", owner.get("id", "")),
+                   d.get("ownerType", "")]
+    for pool in paged(gc, "/api/v2/telephony/providers/edges/didpools"):
+        start, end = pool.get("startPhoneNumber"), pool.get("endPhoneNumber")
+        if not start or not end:
+            continue
+        m1, m2 = re.match(r"^(\D*)(\d+)$", start), re.match(r"^(\D*)(\d+)$", end)
+        if not (m1 and m2):
+            continue
+        prefix, width = m1.group(1), len(m1.group(2))
+        for i in range(int(m1.group(2)), int(m2.group(2)) + 1):
+            n = f"{prefix}{i:0{width}d}"
+            if n in nums:
+                if not nums[n][2]:
+                    nums[n][2] = pool.get("name", "")
+            else:
+                nums[n] = [n, "pool-range", pool.get("name", ""), "", ""]
+    return [nums[k] for k in sorted(nums)]
+
+
+def write_dids_xlsx(path, rows):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "DIDs"
+    ws.append(["Number", "Source", "DID Pool", "Assigned To", "Owner Type"])
+    for c in ws[1]:
+        c.font = Font(bold=True)
+        c.alignment = Alignment(horizontal="center")
+    for r in rows:
+        ws.append(r)
+    for col, w in zip("ABCDE", (16, 12, 28, 32, 14)):
+        ws.column_dimensions[col].width = w
+    ws.freeze_panes = "A2"
+    wb.save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--list-dids", action="store_true",
+                    help="skip call analysis; export EVERY defined DID (all NPAs) to xlsx")
     ap.add_argument("--months", type=int, default=24)
     ap.add_argument("--workers", type=int, default=4,
                     help="months processed in parallel (lower if you see 429s)")
@@ -220,6 +288,13 @@ def main():
 
     cfg = load_genesys_config()
     gc = Genesys(cfg.api_host, cfg.client_id, cfg.client_secret)
+
+    if a.list_dids:
+        rows = list_all_dids(gc)
+        path = a.out or os.path.join(OUTPUT_DIR, f"all_dids_{datetime.now():%Y%m%d_%H%M%S}.xlsx")
+        write_dids_xlsx(path, rows)
+        print(f"Wrote {len(rows):,} DIDs to {path}")
+        return
 
     months = month_ranges(a.months)
     total = len(months)
