@@ -25,7 +25,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -38,7 +38,7 @@ GENESYS_CLOUD_REGION = "us-east-1"
 CLIENT_ID = GENESYS_CONFIG.client_id
 CLIENT_SECRET = GENESYS_CONFIG.client_secret
 API_HOST = GENESYS_CONFIG.api_host
-OUTPUT_DIR = ROOT_DIR / "output"
+OUTPUT_DIR = get_output_dir(__file__)
 OUTPUT_FILE = OUTPUT_DIR / f"genesys_groups_export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
 
 print(f"Using Genesys Cloud environment: {env.upper()}")

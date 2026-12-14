@@ -23,7 +23,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -33,7 +33,7 @@ MAX_RETRIES = 5
 BASE_BACKOFF_SECONDS = 1.0
 MAX_BACKOFF_SECONDS = 30.0
 
-OUTPUT_DIR = ROOT_DIR / "output" / "queue-callback-type"
+OUTPUT_DIR = get_output_dir(__file__)
 
 HEADERS = ["Queue ID", "Queue Name", "Division", "Callback Type", "Routing Type"]
 

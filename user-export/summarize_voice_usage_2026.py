@@ -20,11 +20,15 @@ import csv
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+import sys
 from typing import DefaultDict, Dict, Iterable, List, Optional, Set, Tuple
 
 from openpyxl import Workbook
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from path_bootstrap import get_input_dir, get_output_dir  # noqa: E402
 
 # CSV column indexes (0-based)
 DESTINATION_IDX = 2
@@ -55,13 +59,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--input-dir",
-        default=r"c:\temp1",
-        help="Directory containing only source CSV files (default: c:\\temp1)",
+        default=str(get_input_dir(__file__)),
+        help="Directory containing only source CSV files (default: z-input/user-export)",
     )
     parser.add_argument(
         "--output-file",
-        default=r"c:\temp1\voice_usage_2026_summary.xlsx",
-        help="Output XLSX path (default: c:\\temp1\\voice_usage_2026_summary.xlsx)",
+        default=str(get_output_dir(__file__) / "voice_usage_2026_summary.xlsx"),
+        help="Output XLSX path (default: z-output/user-export/voice_usage_2026_summary.xlsx)",
     )
     return parser.parse_args()
 

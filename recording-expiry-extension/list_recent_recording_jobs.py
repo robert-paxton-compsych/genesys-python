@@ -10,7 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -23,7 +23,7 @@ GENESYS_CLOUD_REGION = "us-east-1"
 CLIENT_ID = GENESYS_CONFIG.client_id
 CLIENT_SECRET = GENESYS_CONFIG.client_secret
 API_HOST = GENESYS_CONFIG.api_host
-OUTPUT_FILE = "open-jobs.txt"
+OUTPUT_FILE = str(get_output_dir(__file__) / "open-jobs.txt")
 
 # --- Calculate the date range for the past 2 weeks ---
 end_date = datetime.datetime.now(timezone.utc)

@@ -30,7 +30,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -44,7 +44,7 @@ MAX_BACKOFF_SECONDS = 30.0
 MIN_ALERTING_TIMEOUT = 7
 MAX_ALERTING_TIMEOUT = 7200
 
-OUTPUT_DIR = ROOT_DIR / "output" / "queue-alerting-timeout"
+OUTPUT_DIR = get_output_dir(__file__)
 
 HEADERS = [
     "Queue ID",

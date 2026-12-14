@@ -30,13 +30,10 @@ from openpyxl.cell.text import InlineFont
 from PureCloudPlatformClientV2.rest import ApiException
 
 from complex_agents import ADLookup, GenesysProvisioner
+from path_bootstrap import get_output_dir
 
 
-OUTPUT_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "output",
-    "asm-aasm-crossref",
-)
+OUTPUT_DIR = str(get_output_dir(__file__))
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 TARGET_DIVISIONS = ["ASM", "AASM"]

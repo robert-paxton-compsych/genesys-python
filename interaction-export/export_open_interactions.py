@@ -46,7 +46,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -388,7 +388,7 @@ def write_xlsx_from_csv(rows_csv_path: Path, output_path: Path) -> None:
 
 
 def recovery_paths_for_date_range(start_date: date, end_date: date) -> RecoveryPaths:
-    recovery_dir = ROOT_DIR / "output" / "interaction-export" / CHECKPOINT_DIRNAME
+    recovery_dir = get_output_dir(__file__) / CHECKPOINT_DIRNAME
     key = f"{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}"
     state_path = recovery_dir / f"open_interactions_{key}.json"
     rows_csv_path = recovery_dir / f"open_interactions_{key}.rows.csv"
@@ -567,7 +567,7 @@ def process_single_day(
 
 def default_output_path() -> Path:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    return ROOT_DIR / "output" / "interaction-export" / f"open_interactions_{timestamp}.xlsx"
+    return get_output_dir(__file__) / f"open_interactions_{timestamp}.xlsx"
 
 
 def build_search_window(start_date: date, end_date: date) -> Tuple[datetime, datetime]:

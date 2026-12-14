@@ -34,7 +34,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path, get_default_input_file
+from path_bootstrap import ensure_repo_root_on_path, get_default_input_file, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -55,7 +55,7 @@ FFMPEG_PATH = r'C:\Users\rpaxton\AppData\Local\Microsoft\WinGet\Packages\Gyan.FF
 FFPROBE_PATH = os.path.join(os.path.dirname(FFMPEG_PATH), 'ffprobe.exe')
 
 # All output and temp files are written here.
-OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'output')
+OUTPUT_DIR = str(get_output_dir(__file__))
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # --- Screen recording compositing ---

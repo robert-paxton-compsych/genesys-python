@@ -24,7 +24,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -109,7 +109,7 @@ def export_to_xlsx(contacts):
     df = pd.DataFrame(rows, columns=["Last Name", "First Name", "Work Phone"])
     df.sort_values(by=["Last Name", "First Name"], inplace=True, ignore_index=True)
 
-    output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "output", OUTPUT_FILE)
+    output_path = os.path.join(str(get_output_dir(__file__)), OUTPUT_FILE)
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     df.to_excel(output_path, index=False, engine="openpyxl")
     print(f"Exported {len(df)} contacts to: {output_path}")

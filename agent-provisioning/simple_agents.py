@@ -51,7 +51,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path, get_default_input_file
+from path_bootstrap import ensure_repo_root_on_path, get_default_input_file, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -73,7 +73,7 @@ ZERO_SKILL_DIVISIONS = [
 ]
 
 # Output directory for logs
-OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'output', 'simple-agent-creation')
+OUTPUT_DIR = str(get_output_dir(__file__))
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # Log file

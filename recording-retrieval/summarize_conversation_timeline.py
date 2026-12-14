@@ -11,11 +11,11 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 
-OUTPUT_DIR = ROOT_DIR / "output" / "recording-retrieval"
+OUTPUT_DIR = get_output_dir(__file__)
 
 JSON_BLOCK = re.compile(
     r"--- BEGIN RAW DATA \(JSON\) ---\s*(.*?)\s*--- END RAW DATA \(JSON\) ---",

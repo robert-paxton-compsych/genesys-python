@@ -10,7 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path, get_default_input_file
+from path_bootstrap import ensure_repo_root_on_path, get_default_input_file, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -297,7 +297,7 @@ def main():
     # Final batch summary if in batch mode
     if batch_mode:
         # Define the output directory
-        output_dir = r"c:\1-python\output"
+        output_dir = str(get_output_dir(__file__))
         os.makedirs(output_dir, exist_ok=True)
         
         # Create summary filename with current datetime

@@ -31,7 +31,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, resolve_output_path
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -342,6 +342,7 @@ def display_events_json(events, conversation_id):
 
 def save_events_to_file(events, conversation_id, filename, format_type):
     """Save events to a file."""
+    filename = resolve_output_path(__file__, filename)
     try:
         with open(filename, 'w', encoding='utf-8') as f:
             if format_type == 'json':

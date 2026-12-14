@@ -40,7 +40,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -60,7 +60,7 @@ BASE_BACKOFF_SECS = 2.0
 MAX_BACKOFF_SECS = 60.0
 
 SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUTPUT_DIR = os.path.join(SCRIPT_DIR, "output")
+OUTPUT_DIR = str(get_output_dir(__file__))
 
 # Friendly name overrides keyed by DN (digits only, no tel: prefix)
 DESTINATION_ALIASES = {

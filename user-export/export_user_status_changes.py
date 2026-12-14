@@ -33,14 +33,14 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
 
 
 DEFAULT_TIMEZONE = "America/New_York"
-OUTPUT_DIR = ROOT_DIR / "output" / "user-status-changes"
+OUTPUT_DIR = get_output_dir(__file__)
 DETAILS_PAGE_SIZE = 100
 MAX_RETRIES = 5
 BASE_BACKOFF_SECS = 1.0

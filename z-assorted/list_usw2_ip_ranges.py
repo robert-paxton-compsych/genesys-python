@@ -21,7 +21,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, resolve_output_path
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -79,6 +79,7 @@ def main() -> None:
     print(f"\nTotal unique CIDRs: {len(unique)}")
 
     if args.csv:
+        args.csv = resolve_output_path(__file__, args.csv)
         with open(args.csv, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow(["region", "service", "direction", "cidr"])

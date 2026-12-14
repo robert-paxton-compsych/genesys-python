@@ -19,7 +19,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -423,8 +423,7 @@ def main():
 
     buckets = build_interval_series(start_dt, end_dt)
 
-    script_root = Path(__file__).resolve().parent.parent
-    output_dir = script_root / "output"
+    output_dir = get_output_dir(__file__)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     env_indicator = config.env.upper()
     default_name = f"weekly_agent_login_max_{env_indicator}_{timestamp}.xlsx"

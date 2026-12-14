@@ -28,6 +28,7 @@ Usage:
 import argparse
 import os
 import re
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -37,10 +38,13 @@ import requests
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from genesys_auth import load_genesys_config
+from path_bootstrap import get_output_dir
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT_DIR = os.path.join(SCRIPT_DIR, "output", "carrier-sizing")
+OUTPUT_DIR = str(get_output_dir(__file__))
 
 TOLL_FREE_NPAS = {"800", "833", "844", "855", "866", "877", "888"}
 

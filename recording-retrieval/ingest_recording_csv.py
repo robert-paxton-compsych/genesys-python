@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load recordingcsv/*.csv (one row per call recording) into a SQLite database.
+"""Load z-input/recording-retrieval/*.csv (one row per call recording) into a SQLite database.
 
 Usage:
     python recording-retrieval/ingest_recording_csv.py
@@ -17,8 +17,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CSV_DIR = REPO_ROOT / "recordingcsv"
-DEFAULT_DB = REPO_ROOT / "output" / "recording-retrieval" / "recordings.db"
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from path_bootstrap import get_input_dir, get_output_dir
+
+DEFAULT_CSV_DIR = get_input_dir(__file__)
+DEFAULT_DB = get_output_dir(__file__) / "recordings.db"
 BATCH_SIZE = 50_000
 
 # CSV header -> DB column

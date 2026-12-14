@@ -25,7 +25,7 @@ With --trace pcap|json, the SIP trace is exported beside the report (.pcap, or _
 
 With --timeline, a timeline PNG is generated (embedded in the xlsx, or saved beside csv/txt).
 
-With --output, a file path & name may be specified.  Otherwise, the files will be placed in the current directory
+With --output, a file path & name may be specified.  Otherwise, the files will be placed in z-output/z-assorted (or the current directory if this script is used outside the repo)
 and named with the conversation ID.
 
 Interactions older than ten calendar days have no flow execution or SIP trace data: --kvp and
@@ -76,6 +76,22 @@ from openpyxl.drawing.image import Image as XLImage
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from zoneinfo import ZoneInfo
+
+
+def _default_output_dir() -> Path:
+    """z-output/<this script's folder name> beside the repo; falls back to the current directory."""
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "genesys_auth.py").exists():
+            out = parent.parent / "z-output" / here.parent.name
+            out.mkdir(parents=True, exist_ok=True)
+            return out
+    return Path.cwd()
+
+
+def resolve_output_path(path) -> Path:
+    p = Path(path)
+    return p if p.is_absolute() else _default_output_dir() / p
 
 try:  # optional: lets credentials live in a .env file instead of real environment variables
     from dotenv import find_dotenv, load_dotenv
@@ -1010,7 +1026,7 @@ def main():
     ap.add_argument("--format", "-f", choices=["xlsx", "csv", "txt"], default="xlsx",
                     help="output format: xlsx (Excel, default), csv (comma-separated), txt (plain text)")
     ap.add_argument("--output", "-o",
-                    help="file to write (default: conversation_narrative_<id>.<format> in the current dir; "
+                    help="file to write (default: conversation_narrative_<id>.<format> in z-output/z-assorted; relative names go there too; "
                          "the extension is forced to match --format)")
     ap.add_argument("--trace", choices=["pcap", "json"],
                     help="also export the SIP trace to the report's folder as <conversation_id>.pcap "
@@ -1089,7 +1105,7 @@ def main():
         instances = fetch_flow_instances(api_client, args.conversation_id)
 
     if args.debug_dump:
-        d = Path(args.debug_dump)
+        d = resolve_output_path(args.debug_dump)
         d.mkdir(parents=True, exist_ok=True)
         (d / "conversation.json").write_text(
             json.dumps(api_client.sanitize_for_serialization(conv), indent=2, default=str), encoding="utf-8")
@@ -1105,7 +1121,7 @@ def main():
     head = [f"Conversation {args.conversation_id}"] + ([EXPIRED_NOTE] if expired else [])
     print("\n".join([*head, "=" * 100, *tl.render()]))
     ext = f".{args.format}"
-    out = Path(args.output) if args.output else Path(f"conversation_narrative_{args.conversation_id}{ext}")
+    out = resolve_output_path(args.output or f"conversation_narrative_{args.conversation_id}{ext}")
     if out.suffix.lower() != ext:
         out = out.with_suffix(ext)
     # xlsx: the timeline is embedded in the workbook. Other formats: saved as a .png beside the report.

@@ -25,7 +25,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -382,8 +382,7 @@ def main() -> None:
     cfg = load_genesys_config(echo_environment=False)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     output_file = (
-        ROOT_DIR
-        / "output"
+        get_output_dir(__file__)
         / f"queue_weekly_inbound_summary_since_2025_{cfg.env.lower()}_{timestamp}.xlsx"
     )
 

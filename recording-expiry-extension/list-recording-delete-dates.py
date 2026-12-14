@@ -56,7 +56,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -77,7 +77,7 @@ MAX_BACKOFF_SECS    = 30.0  # backoff ceiling
 WORKER_THREADS      = 5     # number of concurrent threads
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), "output")
+OUTPUT_DIR = str(get_output_dir(__file__))
 
 _log_file = None
 _log_lock = threading.Lock()

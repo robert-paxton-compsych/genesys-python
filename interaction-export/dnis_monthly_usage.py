@@ -2,7 +2,7 @@
 """
 DNIS monthly usage report.
 
-Reads toll-free numbers from numberwang.txt (repo root, one per line) and, for
+Reads toll-free numbers from numberwang.txt (z-input/interaction-export, one per line) and, for
 each of the last 12 full calendar months (US Eastern boundaries), reports per
 number:
   - COUNT of ACD calls where the number was the DNIS   (metric: nOffered)
@@ -39,7 +39,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_input_dir, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -59,8 +59,8 @@ MAX_RETRIES = 6
 BASE_BACKOFF = 1.0
 MAX_BACKOFF = 30.0
 
-OUTPUT_DIR = ROOT_DIR / "output"
-DEFAULT_INPUT = ROOT_DIR / "numberwang.txt"
+OUTPUT_DIR = get_output_dir(__file__)
+DEFAULT_INPUT = get_input_dir(__file__) / "numberwang.txt"
 
 _thread_local = threading.local()
 _api_client = None

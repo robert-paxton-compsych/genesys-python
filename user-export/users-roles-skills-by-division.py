@@ -13,7 +13,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, get_output_dir
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -315,7 +315,7 @@ else:
 
 df = pd.DataFrame(user_data)
 df = df[['User Name', 'User ID', 'Email', 'Division', 'RACF ID', 'AAM Role', 'Roles (Division)', 'Skills']]
-output_dir = r'c:\0-scripts\output'
+output_dir = str(get_output_dir(__file__))
 os.makedirs(output_dir, exist_ok=True)
 env_indicator = str(os.environ.get('GENESYS_ENV', env)).strip().lower() or 'unknown'
 timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')

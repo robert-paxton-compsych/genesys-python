@@ -25,7 +25,7 @@ With --trace pcap|json, the SIP trace is exported beside the report (.pcap, or _
 
 With --timeline, a timeline PNG is generated (embedded in the xlsx, or saved beside csv/txt).
 
-With --output, a file path & name may be specified.  Otherwise, the files will be placed in the current directory
+With --output, a file path & name may be specified.  Otherwise, the files will be placed in z-output/z-assorted
 and named with the conversation ID.
 
 Interactions older than ten calendar days have no flow execution or SIP trace data: --kvp and
@@ -80,7 +80,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from path_bootstrap import ensure_repo_root_on_path
+from path_bootstrap import ensure_repo_root_on_path, resolve_output_path
 
 ensure_repo_root_on_path(__file__)
 from genesys_auth import load_genesys_config
@@ -964,7 +964,7 @@ def main():
     ap.add_argument("--format", "-f", choices=["xlsx", "csv", "txt"], default="xlsx",
                     help="output format: xlsx (Excel, default), csv (comma-separated), txt (plain text)")
     ap.add_argument("--output", "-o",
-                    help="file to write (default: conversation_narrative_<id>.<format> in the current dir; "
+                    help="file to write (default: conversation_narrative_<id>.<format> in z-output/z-assorted; relative names go there too; "
                          "the extension is forced to match --format)")
     ap.add_argument("--trace", choices=["pcap", "json"],
                     help="also export the SIP trace to the report's folder as <conversation_id>.pcap "
@@ -1043,7 +1043,7 @@ def main():
         instances = fetch_flow_instances(api_client, args.conversation_id)
 
     if args.debug_dump:
-        d = Path(args.debug_dump)
+        d = resolve_output_path(__file__, args.debug_dump)
         d.mkdir(parents=True, exist_ok=True)
         (d / "conversation.json").write_text(
             json.dumps(api_client.sanitize_for_serialization(conv), indent=2, default=str), encoding="utf-8")
@@ -1059,7 +1059,7 @@ def main():
     head = [f"Conversation {args.conversation_id}"] + ([EXPIRED_NOTE] if expired else [])
     print("\n".join([*head, "=" * 100, *tl.render()]))
     ext = f".{args.format}"
-    out = Path(args.output) if args.output else Path(f"conversation_narrative_{args.conversation_id}{ext}")
+    out = resolve_output_path(__file__, args.output or f"conversation_narrative_{args.conversation_id}{ext}")
     if out.suffix.lower() != ext:
         out = out.with_suffix(ext)
     # xlsx: the timeline is embedded in the workbook. Other formats: saved as a .png beside the report.
