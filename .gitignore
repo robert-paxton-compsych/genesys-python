@@ -1,6 +1,8 @@
 .env
-z-assorted/conversation_narrative_29779cd0-489f-4329-b439-9ad71bed541e.xlsx
-z-assorted/conversation_narrative_dbaa3312-b5e2-4dff-9075-5932ffd8e024.xlsx
-z-assorted/dbaa3312-b5e2-4dff-9075-5932ffd8e024_siptrace.json
-z-assorted/__pycache__/conversation_narrative_standalone.cpython-315.pyc
-z-assorted/__pycache__/conversation_narrative.cpython-315.pyc
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+
+# uv virtual environment
+.venv/

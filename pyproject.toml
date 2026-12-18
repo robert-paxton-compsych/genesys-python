@@ -1,0 +1,17 @@
+[project]
+name = "genesys-python"
+version = "0.1.0"
+description = "Genesys Cloud and related admin scripts"
+authors = [
+    { name = "Robert Paxton", email = "rpaxton@compsych.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "ldap3>=2.9.1",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.1",
+    "pillow>=13.0.0",
+    "purecloudplatformclientv2>=269.0.0",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+]
